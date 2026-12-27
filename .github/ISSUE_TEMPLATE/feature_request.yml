@@ -1,0 +1,23 @@
+name: 功能建议
+description: 提出一个新功能或改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: scene
+    attributes:
+      label: 使用场景
+      description: 你在什么情况下需要它？比方案本身更重要。
+      placeholder: 我在外面连 Wi-Fi 时，需要把路由器背面那串密码转成二维码给朋友……
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你设想的做法
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: 请确认
+      options:
+        - label: 我理解本项目坚持「零权限、零第三方依赖」，愿意在这个前提下讨论方案
+          required: true

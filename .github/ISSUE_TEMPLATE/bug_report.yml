@@ -1,0 +1,46 @@
+name: 问题反馈
+description: 报告一个问题或异常行为
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请尽量把下面填完整，能省掉好几轮来回。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望看到什么，实际看到什么。
+      placeholder: 我点了「解码」，输入 `aGVsbG8`，期望得到 hello，但界面显示……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开「编码转换」
+        2. 选择 Base64
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 机型与系统版本
+      placeholder: 例如 华为 Mate 60 / HarmonyOS 4.2 兼容模式，或 Android 14
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 日志（崩溃时必填）
+      description: 运行 `adb logcat -d > log.txt`，贴出与 pocketkit 相关的部分。
+      render: text
