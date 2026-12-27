@@ -1,0 +1,22 @@
+# 构建产物
+build/
+dist/
+*.apk
+*.aab
+*.idsig
+
+# 签名材料，绝不能提交
+*.jks
+*.keystore
+keystore.properties
+
+# 编辑器 / 系统
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.log
+.local/
