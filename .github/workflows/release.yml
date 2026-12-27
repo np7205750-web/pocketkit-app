@@ -62,3 +62,15 @@ jobs:
           fi
           gh release upload "$TAG" dist/*.apk --clobber
           echo "完成：$(gh release view "$TAG" --json url --jq .url)"
+
+      - name: 核对发布附件
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="${{ steps.ver.outputs.tag }}"
+          echo "=== $TAG 的附件清单 ==="
+          gh release view "$TAG" --json tagName,assets \
+            --jq '.tagName, (.assets[] | "\(.name)  \(.size) 字节")'
+          COUNT="$(gh release view "$TAG" --json assets --jq '.assets | length')"
+          [ "$COUNT" -ge 1 ] || { echo "附件数为 0，上传失败" >&2; exit 1; }
