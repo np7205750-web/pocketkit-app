@@ -19,7 +19,7 @@ import com.pocketkit.app.tools.PasswordTool;
 public class MainActivity extends Activity {
 
     public static final String VERSION = "0.1.0";
-    public static final String REPO = "github.com/np7205750-web/pocketkit";
+    public static final String REPO = "github.com/np7205750-web/pocketkit-app";
 
     private final Tool[] tools = {
             new PasswordTool(),
