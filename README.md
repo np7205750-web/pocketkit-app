@@ -86,11 +86,17 @@ aapt2 compile  →  aapt2 link  →  javac  →  d8  →  zipalign  →  apksign
 
 ## 发版流程
 
+仓库里带了一个自动发版工作流 `.github/workflows/release.yml`：**不用本地环境，也不用往网页里拖文件**，构建、创建 Release、上传 APK 全在 GitHub 的机器上完成。
+
+1. 打开仓库的 **Actions** 标签 → 左侧选 **release** → 右侧 **Run workflow**
+2. 版本号填 `0.1.0`（不带 `v`），点绿色的 **Run workflow**
+3. 一两分钟后进 **Releases**：`v0.1.0` 已建好，附件里是构建出来的 APK；源码压缩包由 GitHub 自动附带
+
+换版本时把 `docs/RELEASE_NOTES_v0.1.0.md` 复制成 `docs/RELEASE_NOTES_v0.1.1.md` 再改写；找不到对应文案就自动用 GitHub 生成的变更说明。
+
+本地手动发版也仍然可用，推标签会触发同一个工作流：
+
 ```bash
-# 1. 改 AndroidManifest.xml 里的 versionCode / versionName
-# 2. 构建
-bash scripts/build.sh
-# 3. 打 tag，然后在 GitHub 上建 Release，把 dist/ 里的 APK 拖进去
 git tag v0.1.1
 git push origin v0.1.1
 ```

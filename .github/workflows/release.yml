@@ -1,0 +1,64 @@
+name: release
+
+# 两种触发方式：
+#   1) Actions 页面手动 Run workflow（推荐，手机上也能点）
+#   2) 推送 v* 标签
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号，不带 v（例如 0.1.0）'
+        required: true
+        default: '0.1.0'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 核心逻辑自测
+        run: bash scripts/test.sh
+
+      - name: 构建 APK
+        run: bash scripts/build.sh
+
+      - name: 计算 tag
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="v${{ inputs.version }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "本次发布：$TAG"
+
+      - name: 创建 Release 并上传 APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="${{ steps.ver.outputs.tag }}"
+          NOTES="docs/RELEASE_NOTES_${TAG}.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，直接补传附件"
+          elif [ -f "$NOTES" ]; then
+            gh release create "$TAG" --title "PocketKit ${TAG#v}" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" --title "PocketKit ${TAG#v}" --generate-notes
+          fi
+          gh release upload "$TAG" dist/*.apk --clobber
+          echo "完成：$(gh release view "$TAG" --json url --jq .url)"
