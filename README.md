@@ -59,7 +59,7 @@ aapt2 compile  →  aapt2 link  →  javac  →  d8  →  zipalign  →  apksign
    编译资源         链接清单      编译源码   转 dex    对齐优化      签名
 ```
 
-> 签名密钥固定放在 `scripts/pocketkit.jks`（口令 `android`，别名 `pocketkit`），**不入库**（`.gitignore` 已忽略 `*.jks`）。CI 发版时由 Secret `POCKETKIT_KS_B64` 还原；本地没有这把钥匙时构建会直接报错退出，不再自动现生成——否则每次发布都换证书，老用户永远无法覆盖升级。
+> 签名密钥固定放在 `scripts/pocketkit.jks`，**密钥文件和口令都不入库**（`.gitignore` 已忽略 `*.jks`）。口令只从环境变量 `POCKETKIT_KS_PASS` 读，`apksigner` 用 `env:` 形式取，既不在脚本里、也不进命令行和日志。CI 发版时由 Secret `POCKETKIT_KS_B64` / `POCKETKIT_KS_PASS` 还原；缺任一项构建直接失败，不再自动现生成——否则每次发布都换证书，老用户永远无法覆盖升级。
 
 ### 参与开发
 
@@ -101,7 +101,7 @@ git tag v0.1.1
 git push origin v0.1.1
 ```
 
-正式发布前记得把 `build/debug.jks` 换成你自己的密钥 —— 包名相同但签名变了，老用户无法覆盖安装。
+打包必须自带 `scripts/pocketkit.jks` 并 `export POCKETKIT_KS_PASS=<口令>`；包名相同但签名变了，老用户无法覆盖安装。
 
 ## 协议
 

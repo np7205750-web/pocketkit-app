@@ -14,7 +14,8 @@
 ### 变更
 
 - 签名密钥固定为 `scripts/pocketkit.jks`，构建脚本不再「找不到就现生成一把」。缺密钥直接报错退出：以前每次构建都是新证书，等于每次发布都换签名，老用户永远无法覆盖升级。
-- CI 通过 Secret `POCKETKIT_KS_B64` 还原密钥，密钥本身不入库。
+- CI 通过 Secret `POCKETKIT_KS_B64` / `POCKETKIT_KS_PASS` 还原密钥与口令，两者都不入库。
+- 密钥换成随机强口令（40 位）的新证书，口令只经环境变量传入 `apksigner`，脚本与命令行里都不再出现任何口令字面量。
 - `scripts/build.sh` 的 versionCode 改为从 `AndroidManifest.xml` 读取，不再硬编码。
 
 ### 说明

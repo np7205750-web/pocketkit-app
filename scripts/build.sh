@@ -69,22 +69,30 @@ echo "[5/6] 打包并优化对齐"
 ( cd "$OUT/dex" && zip -q -X "$OUT/unsigned.apk" classes.dex )
 "$ZIPALIGN" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
-# 6) 签名（固定密钥，绝不入库）
+# 6) 签名（密钥与口令都绝不入库）
 echo "[6/6] 签名"
 # 密钥路径固定，不再放在 build/ 里随构建重建：
 # 以前每次构建都现生成一把随机钥匙，等于每次发布都换证书，老用户永远无法覆盖升级。
 KS="${POCKETKIT_KEYSTORE:-$PROJECT_ROOT/scripts/pocketkit.jks}"
+KS_ALIAS="${POCKETKIT_KS_ALIAS:-pocketkit}"
+KS_PASS="${POCKETKIT_KS_PASS:-}"
 if [ ! -f "$KS" ]; then
   echo "缺少签名密钥：$KS" >&2
-  echo "本地：把 pocketkit.jks 放到 scripts/（或设 POCKETKIT_KEYSTORE 指向它）。" >&2
-  echo "CI  ：由 .github/workflows/release.yml 从 Secret POCKETKIT_KS_B64 还原。" >&2
-  echo "密钥不入库，不要提交 *.jks。" >&2
+  echo "本地：把 pocketkit.jks 放到 scripts/，并 export POCKETKIT_KS_PASS=<口令>。" >&2
+  echo "CI  ：由 GitHub Actions 从 Secret POCKETKIT_KS_B64 / POCKETKIT_KS_PASS 还原。" >&2
+  exit 1
+fi
+if [ -z "$KS_PASS" ]; then
+  echo "缺少密钥口令：请设置环境变量 POCKETKIT_KS_PASS。" >&2
+  echo "口令只放在环境变量 / CI Secret 里，不写进脚本、不写进命令行参数。" >&2
   exit 1
 fi
 
 APK="$PROJECT_ROOT/dist/pocketkit-$VERSION.apk"
+# 用 env: 形式让 apksigner 自己读环境变量，口令不会出现在命令行、也不会出现在进程列表和日志里
 "$APKSIGNER" sign \
-  --ks "$KS" --ks-pass pass:android --key-pass pass:android --ks-key-alias pocketkit \
+  --ks "$KS" --ks-pass env:POCKETKIT_KS_PASS --key-pass env:POCKETKIT_KS_PASS \
+  --ks-key-alias "$KS_ALIAS" \
   --min-sdk-version 21 \
   --out "$APK" "$OUT/aligned.apk"
 
