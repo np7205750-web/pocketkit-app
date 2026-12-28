@@ -101,8 +101,10 @@ APK="$PROJECT_ROOT/dist/pocketkit-$VERSION.apk"
 # 7) 证书指纹钉死（从 1.0.1 起签名固定，不再允许更换）
 # 密钥文件被换、或 CI 里 Secret 被改成别的钥匙时，这里会直接失败。
 EXPECTED_CERT="${POCKETKIT_CERT_SHA256:-23a0d9864c65933b624ca1c90e851c535eaa98c0765333585ddbc3f578ad2975}"
-ACTUAL_CERT="$("$APKSIGNER" verify --print-certs "$APK" \
-  | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr 'A-F' 'a-f')"
+# 不锚定具体行的前缀：不同 build-tools 版本的 apksigner 输出格式与流（stdout/stderr）都不一样
+ACTUAL_CERT="$("$APKSIGNER" verify --print-certs "$APK" 2>&1 \
+  | grep -i 'certificate SHA-256 digest' | head -1 | awk '{print $NF}' \
+  | tr -d ':' | tr 'A-F' 'a-f')"
 if [ "$ACTUAL_CERT" != "$EXPECTED_CERT" ]; then
   echo "签名证书与固定指纹不一致，构建中止。" >&2
   echo "  期望：$EXPECTED_CERT" >&2
