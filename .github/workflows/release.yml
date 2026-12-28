@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号，不带 v（例如 1.0.0）'
+        description: '版本号，不带 v（例如 1.0.1）'
         required: true
-        default: '1.0.0'
+        default: '1.0.1'
   push:
     tags:
       - 'v*'
@@ -29,18 +29,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: 还原签名密钥（来自 Secret，不入库）
+      - name: 还原签名密钥与口令（全部来自 Secrets，不入库）
         env:
           KS_B64: ${{ secrets.POCKETKIT_KS_B64 }}
+          KS_PASS: ${{ secrets.POCKETKIT_KS_PASS }}
         run: |
           set -e
           if [ -z "$KS_B64" ]; then
             echo "::error::缺少 Secret POCKETKIT_KS_B64，无法签名。请在仓库 Settings → Secrets 添加后再运行。"
             exit 1
           fi
+          if [ -z "$KS_PASS" ]; then
+            echo "::error::缺少 Secret POCKETKIT_KS_PASS，无法签名。"
+            exit 1
+          fi
           printf '%s' "$KS_B64" | base64 -d > scripts/pocketkit.jks
           chmod 600 scripts/pocketkit.jks
-          echo "密钥已还原：$(stat -c '%s' scripts/pocketkit.jks) 字节"
+          # 口令只写进后续步骤的环境变量，不打印、不进命令行
+          echo "POCKETKIT_KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          echo "密钥与口令已就绪（jks $(stat -c '%s' scripts/pocketkit.jks) 字节）"
 
       - name: 核心逻辑自测
         run: bash scripts/test.sh
