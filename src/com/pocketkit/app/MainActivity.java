@@ -18,8 +18,19 @@ import com.pocketkit.app.tools.PasswordTool;
 /** 唯一 Activity：首页列表 + 工具页，纯代码布局。 */
 public class MainActivity extends Activity {
 
-    public static final String VERSION = "0.1.0";
     public static final String REPO = "github.com/np7205750-web/pocketkit-app";
+
+    /**
+     * 版本号从系统里读安装包的 versionName，不再手写常量。
+     * 之前这里是 "0.1.0" 的硬编码，发到 1.0.0 之后界面底部还写着 v0.1.0。
+     */
+    public String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "";
+        }
+    }
 
     private final Tool[] tools = {
             new PasswordTool(),
@@ -147,7 +158,7 @@ public class MainActivity extends Activity {
             col.addView(card, lp);
         }
 
-        TextView footer = Ui.text(this, "v" + VERSION + " · MIT License\n" + REPO,
+        TextView footer = Ui.text(this, "v" + version() + " · MIT License\n" + REPO,
                 11.5f, Theme.TEXT_DIM);
         footer.setGravity(android.view.Gravity.CENTER);
         footer.setLineSpacing(Theme.dp(this, 4), 1f);

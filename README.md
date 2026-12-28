@@ -48,7 +48,7 @@
 # 跑纯逻辑自测（40 项断言，秒级完成）
 bash scripts/test.sh
 
-# 打包 APK → dist/pocketkit-1.0.0.apk
+# 打包 APK → dist/pocketkit-1.0.1.apk
 bash scripts/build.sh
 ```
 
