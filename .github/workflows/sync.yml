@@ -25,10 +25,10 @@ jobs:
           }
           dl "https://aka.doubaocdn.com/s/PyiPl5B7BZ" src/com/pocketkit/app/tools/HashTool.java
           dl "https://aka.doubaocdn.com/s/t9uVYvtGPn" AndroidManifest.xml
-          dl "https://aka.doubaocdn.com/s/Y4cqPVZP9g" scripts/build.sh
+          dl "https://aka.doubaocdn.com/s/Aqy9iDVs6f" scripts/build.sh
           dl "https://aka.doubaocdn.com/s/qQWWtsp5Wa" tests/CoreTest.java
-          dl "https://aka.doubaocdn.com/s/Va6lUgJVw6" README.md
-          dl "https://aka.doubaocdn.com/s/uBbaU6JStK" CHANGELOG.md
+          dl "https://aka.doubaocdn.com/s/lu7IQQ9VKA" README.md
+          dl "https://aka.doubaocdn.com/s/7KHeFk1RD5" CHANGELOG.md
           dl "https://aka.doubaocdn.com/s/759fjVBYGl" docs/RELEASE_NOTES_v1.0.0.md
 
       - name: 基本校验
@@ -36,6 +36,7 @@ jobs:
           set -e
           grep -q 'versionName="1.0.0"' AndroidManifest.xml
           grep -q 'hexLength' src/com/pocketkit/app/tools/HashTool.java
+          grep -q 'VERSION_CODE' scripts/build.sh
           ! grep -qi '<!doctype html' AndroidManifest.xml
           echo "文件内容检查通过"
 
