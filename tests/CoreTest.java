@@ -117,6 +117,11 @@ public final class CoreTest {
         check("sha256 空串",
                 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
                 Digests.of(Digests.SHA256, ""));
+        // 界面标注的位数必须与真实输出长度一致（曾经按算法名字长度 ×8 推算，全标错）
+        check("位数标注 md5", 32, Digests.of(Digests.MD5, "").length());
+        check("位数标注 sha1", 40, Digests.of(Digests.SHA1, "").length());
+        check("位数标注 sha256", 64, Digests.of(Digests.SHA256, "").length());
+        check("位数标注 sha512", 128, Digests.of(Digests.SHA512, "").length());
     }
 
     // ---------- 口令 ----------

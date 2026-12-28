@@ -45,10 +45,10 @@
 然后：
 
 ```bash
-# 跑纯逻辑自测（36 项断言，秒级完成）
+# 跑纯逻辑自测（40 项断言，秒级完成）
 bash scripts/test.sh
 
-# 打包 APK → dist/pocketkit-0.1.0.apk
+# 打包 APK → dist/pocketkit-1.0.0.apk
 bash scripts/build.sh
 ```
 
@@ -59,7 +59,7 @@ aapt2 compile  →  aapt2 link  →  javac  →  d8  →  zipalign  →  apksign
    编译资源         链接清单      编译源码   转 dex    对齐优化      签名
 ```
 
-> 首次构建会在 `build/debug.jks` 生成一个调试签名（口令 `android`）。**正式发布请换成你自己的密钥**，否则以后无法覆盖升级同一个包名的应用。
+> 签名密钥固定放在 `scripts/pocketkit.jks`（口令 `android`，别名 `pocketkit`），**不入库**（`.gitignore` 已忽略 `*.jks`）。CI 发版时由 Secret `POCKETKIT_KS_B64` 还原；本地没有这把钥匙时构建会直接报错退出，不再自动现生成——否则每次发布都换证书，老用户永远无法覆盖升级。
 
 ### 参与开发
 
@@ -74,7 +74,7 @@ aapt2 compile  →  aapt2 link  →  javac  →  d8  →  zipalign  →  apksign
 诚实比漂亮重要，这一版有三个已知短板：
 
 1. **界面文案是中文硬编码**，还没有抽到 `strings.xml`，所以暂时无法直接做多语言。
-2. **只在命令行构建 + 静态核对过**，v0.1.0 尚未在真机和模拟器上做完整的点按回归；如果遇到崩溃，请带上 `adb logcat` 片段开 issue。
+2. **只在命令行构建 + 静态核对过**，v1.0.0 仍未在真机和模拟器上做完整的点按回归；如果遇到崩溃，请带上 `adb logcat` 片段开 issue。
 3. **只有自写的轻量断言测试**，尚未引入 JUnit/Robolectric。
 
 ## 路线图
@@ -89,10 +89,10 @@ aapt2 compile  →  aapt2 link  →  javac  →  d8  →  zipalign  →  apksign
 仓库里带了一个自动发版工作流 `.github/workflows/release.yml`：**不用本地环境，也不用往网页里拖文件**，构建、创建 Release、上传 APK 全在 GitHub 的机器上完成。
 
 1. 打开仓库的 **Actions** 标签 → 左侧选 **release** → 右侧 **Run workflow**
-2. 版本号填 `0.1.0`（不带 `v`），点绿色的 **Run workflow**
-3. 一两分钟后进 **Releases**：`v0.1.0` 已建好，附件里是构建出来的 APK；源码压缩包由 GitHub 自动附带
+2. 版本号填 `1.0.0`（不带 `v`），点绿色的 **Run workflow**
+3. 一两分钟后进 **Releases**：`v1.0.0` 已建好，附件里是构建出来的 APK；源码压缩包由 GitHub 自动附带
 
-换版本时把 `docs/RELEASE_NOTES_v0.1.0.md` 复制成 `docs/RELEASE_NOTES_v0.1.1.md` 再改写；找不到对应文案就自动用 GitHub 生成的变更说明。
+换版本时把 `docs/RELEASE_NOTES_v1.0.0.md` 复制成 `docs/RELEASE_NOTES_v1.0.1.md` 再改写；找不到对应文案就自动用 GitHub 生成的变更说明。
 
 本地手动发版也仍然可用，推标签会触发同一个工作流：
 

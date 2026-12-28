@@ -10,12 +10,14 @@ cd "$PROJECT_ROOT"
 
 VERSION="$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | head -1 | cut -d'"' -f2)"
 VERSION="${VERSION:-0.0.0}"
+VERSION_CODE="$(grep -o 'android:versionCode="[^"]*"' AndroidManifest.xml | head -1 | cut -d'"' -f2)"
+VERSION_CODE="${VERSION_CODE:-1}"
 
 echo "JDK        : $JDK_HOME"
 echo "SDK        : $SDK_HOME"
 echo "platform   : $ANDROID_PLATFORM"
 echo "build-tools: $BUILDTOOLS_VERSION"
-echo "version    : $VERSION"
+echo "version    : $VERSION ($VERSION_CODE)"
 echo
 
 OUT="$PROJECT_ROOT/build"
@@ -35,7 +37,7 @@ echo "[2/6] 链接资源与清单"
   --auto-add-overlay \
   --min-sdk-version 21 \
   --target-sdk-version 34 \
-  --version-code 1 \
+  --version-code "$VERSION_CODE" \
   --version-name "$VERSION"
 
 # 3) 编译 Java
@@ -67,14 +69,17 @@ echo "[5/6] 打包并优化对齐"
 ( cd "$OUT/dex" && zip -q -X "$OUT/unsigned.apk" classes.dex )
 "$ZIPALIGN" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
-# 6) 签名（本地调试用；正式发布请换成你自己的密钥）
+# 6) 签名（固定密钥，绝不入库）
 echo "[6/6] 签名"
-KS="$OUT/debug.jks"
+# 密钥路径固定，不再放在 build/ 里随构建重建：
+# 以前每次构建都现生成一把随机钥匙，等于每次发布都换证书，老用户永远无法覆盖升级。
+KS="${POCKETKIT_KEYSTORE:-$PROJECT_ROOT/scripts/pocketkit.jks}"
 if [ ! -f "$KS" ]; then
-  "$KEYTOOL" -genkeypair -v \
-    -keystore "$KS" -storepass android -keypass android \
-    -alias pocketkit -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=PocketKit Debug, OU=Dev, O=PocketKit, L=-, S=-, C=CN" >/dev/null 2>&1
+  echo "缺少签名密钥：$KS" >&2
+  echo "本地：把 pocketkit.jks 放到 scripts/（或设 POCKETKIT_KEYSTORE 指向它）。" >&2
+  echo "CI  ：由 .github/workflows/release.yml 从 Secret POCKETKIT_KS_B64 还原。" >&2
+  echo "密钥不入库，不要提交 *.jks。" >&2
+  exit 1
 fi
 
 APK="$PROJECT_ROOT/dist/pocketkit-$VERSION.apk"

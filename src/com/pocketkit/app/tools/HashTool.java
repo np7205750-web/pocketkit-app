@@ -34,6 +34,19 @@ public class HashTool extends Tool {
         return "MD5 / SHA-1 / SHA-256 / SHA-512";
     }
 
+    /**
+     * 摘要结果的十六进制位数：对空串算一次，取真实输出长度。
+     * 这样加新算法不用改数字，也不会再出现按算法名字长度 ×8 推算的错
+     * （那样会把 MD5 标成 24 位、SHA-256 与 SHA-512 都标成 56 位）。
+     */
+    private int hexLength(String algorithm) {
+        try {
+            return Digests.of(algorithm, "").length();
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     @Override
     public View createView(final MainActivity host) {
         final LinearLayout col = Ui.column(host);
@@ -68,7 +81,7 @@ public class HashTool extends Tool {
             LinearLayout head = Ui.row(host);
             head.addView(Ui.text(host, ALGOS[i], 12.5f, Theme.ACCENT, true),
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            head.addView(Ui.text(host, ALGOS[i].length() * 8 + " 位十六进制", 10.5f,
+            head.addView(Ui.text(host, hexLength(ALGOS[i]) + " 位十六进制", 10.5f,
                     Theme.TEXT_DIM));
             block.addView(head);
 
