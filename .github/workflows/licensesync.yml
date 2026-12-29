@@ -1,0 +1,59 @@
+name: licensesync
+
+on:
+  push:
+    paths:
+      - '.github/workflows/licensesync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取并校验文件
+        run: |
+          set -euo pipefail
+          pull() {
+            url="$1"; dest="$2"; want="$3"
+            mkdir -p "$(dirname "$dest")"
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+              curl -sSL --max-time 60 -o "$dest.tmp" "$url?cb=$RANDOM$RANDOM"
+              got=$(sha256sum "$dest.tmp" | cut -d' ' -f1)
+              if [ "$got" = "$want" ]; then mv "$dest.tmp" "$dest"; echo "ok   $dest"; return 0; fi
+              echo "retry $i $dest ($got)"; sleep 6
+            done
+            echo "::error::hash mismatch $dest"; return 1
+          }
+          pull "https://aka.doubaocdn.com/s/gsQTDNcHVw" "LICENSE" "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          pull "https://aka.doubaocdn.com/s/yijjZHiyJj" "NOTICE" "0d7ae05cad20ee898d6a34b1ebbee15db6fbdd2aa73ee19c4c5b9ef327704363"
+          pull "https://aka.doubaocdn.com/s/C6MuNKNXvb" "README.md" "190c93d66f9e7556988e5fc198278375dc9f9aa86810f374cf94997a5396e651"
+          pull "https://aka.doubaocdn.com/s/DNV8CTnoJM" "CHANGELOG.md" "3215d32322debafc7ad19beaab2334e5c01c7a248f41a9892e6962d4b8fa8a78"
+          pull "https://aka.doubaocdn.com/s/tC1vEeTi45" "AndroidManifest.xml" "0857742c8105363caf8484c1bcd7d788e774465e2f310a840026e577772e42b2"
+          pull "https://aka.doubaocdn.com/s/55XXLXqvrE" "src/com/pocketkit/app/MainActivity.java" "7af390795c432f3b0ca8b908c83b396508938e43d58662948041e901003471be"
+          pull "https://aka.doubaocdn.com/s/U4U3doiRvp" ".github/workflows/release.yml" "9fe3c3248fe2431ec0ef02534957fe66ada958d78ef15e08f9c9f9d90f8c7edb"
+          pull "https://aka.doubaocdn.com/s/IqxVgWYGm4" "docs/RELEASE_NOTES_v1.1.0.md" "eed00173ad969f3a933833f25b578639ea24537e02a58b6fbe86d183eca8424c"
+
+      - name: 提交
+        run: |
+          git config user.name "np7205750-web"
+          git config user.email "np7205750-web@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: 换 Apache License 2.0、升 1.1.0、界面加作者与仓库入口" || echo "no change"
+          git push
+
+      - name: 触发发布 1.1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run release.yml -f version=1.1.0 || echo "dispatch failed, will do manually"
+
+      - name: 移除本工作流
+        run: |
+          git rm -q .github/workflows/licensesync.yml
+          git commit -m "chore: 移除一次性同步工作流" || true
+          git push || true
