@@ -2,7 +2,7 @@
 
 [![构建](https://img.shields.io/badge/build-aapt2%20%2B%20d8-4ADE80)](scripts/build.sh)
 [![平台](https://img.shields.io/badge/Android-5.0%2B-3DDC84)](#)
-[![协议](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![协议](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![权限](https://img.shields.io/badge/permissions-0-4ADE80)](#为什么值得信任)
 
 一个**完全离线、零权限**的 Android 小工具箱：口令生成、摘要计算、编码转换。单文件可装，装完就不会再碰网络。
@@ -105,4 +105,10 @@ git push origin v0.1.1
 
 ## 协议
 
-[MIT](LICENSE)。可以商用、可以改、可以闭源分发，保留版权声明即可。
+[Apache License 2.0](LICENSE)，版权归 np7205750-web 所有（见 [NOTICE](NOTICE)）。
+
+- 可以商用、可以修改、可以闭源分发，但**必须保留** `LICENSE`、`NOTICE` 与源代码中的版权声明；修改过的文件要注明改动
+- 附带专利授权：贡献者不会因为专利问题反过来起诉使用者
+- 不提供任何担保，也不对使用后果负责
+- 这是宽松许可，不是 copyleft：你的衍生作品不必开源
+

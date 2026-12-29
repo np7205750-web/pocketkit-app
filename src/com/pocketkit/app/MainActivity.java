@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
             col.addView(card, lp);
         }
 
-        TextView footer = Ui.text(this, "v" + version() + " · MIT License\n" + REPO,
+        TextView footer = Ui.text(this, "v" + version() + " · Apache License 2.0\n© 2026 np7205750-web\n" + REPO,
                 11.5f, Theme.TEXT_DIM);
         footer.setGravity(android.view.Gravity.CENTER);
         footer.setLineSpacing(Theme.dp(this, 4), 1f);
